@@ -1,2 +1,2 @@
 # Jenkins
-Terraform &amp; Ansible to set_up Jenkins server
+Terraform &amp; Ansible to bring to life Jenkins server
