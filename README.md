@@ -1,8 +1,6 @@
 ---
 ### **IMPORTANT!!!** 
 For local development, ensure you have installed and activated GitLeaks:
-
-
 ```shell
 pip install pre-commit # for linux/Windows
 ```
