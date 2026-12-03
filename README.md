@@ -1,4 +1,6 @@
+
 ---
+
 ### **IMPORTANT!!!** 
 For local development, ensure you have installed and activated GitLeaks:
 ```shell
