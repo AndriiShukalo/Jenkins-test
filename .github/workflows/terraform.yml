@@ -112,7 +112,6 @@ jobs:
       with:
         name: inventory
         path: ansible/inventory/hosts.ini
-      working-directory: ./
 
   ansible:
     name: 'Ansible'
