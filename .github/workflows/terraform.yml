@@ -75,7 +75,7 @@ jobs:
 
     # Install the latest version of Terraform CLI and configure the Terraform CLI configuration file with a Terraform Cloud user API token
     - name: Setup Terraform
-      uses: hashicorp/setup-terraform@v1
+      uses: hashicorp/setup-terraform@v2.0.3
     
     - name: copy id_rsa
       run: |
@@ -116,11 +116,11 @@ jobs:
       run: |
         sudo apt update
         sudo apt install -y ansible
-    - name: setup ssh
-      run: |
-        mkdir -p ~/.ssh
-        echo "${{ env.SSH_PUBLIC_KEY }}" > ~/.ssh/id_rsa.pub
-        chmod 644 ~/.ssh/id_rsa.pub
+    - name: SSH setup
+      uses: webfactory/ssh-agent@v0.9.0
+      with:
+        ssh-private-key: ${{env.SSH_PRIVATE_KEY}}
+    
 
 
     # - name: Run Ansible Playbook
