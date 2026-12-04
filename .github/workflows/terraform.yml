@@ -102,10 +102,11 @@ jobs:
     name: 'Ansible'
     runs-on: ubuntu-26.04
     environment: jenkins
+    needs: terraform
     defaults:
       run:
         working-directory: ./ansible
-
+    
     steps:
     # Checkout the repository to the GitHub Actions runner
     - name: Checkout

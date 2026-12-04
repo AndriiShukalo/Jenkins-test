@@ -61,7 +61,7 @@ module "ec2_instance" {
       from_port   = 22
       to_port     = 22
       ip_protocol = "tcp"
-      cidr_ipv4   = "185.239.25.47/32"
+      cidr_ipv4   = "0.0.0.0/0"
       description = "SSH from internal"
     }
   }
