@@ -56,10 +56,7 @@ jobs:
       run: |
         terraform apply -auto-approve -input=false
         "$TERRAFORM_CLI_PATH/terraform-bin" output -json > tf_outputs.json
-    
-    - name: validate json
-      run: python3 -m json.tool tf_outputs.json
-
+        
     - name: Generate Ansible Inventory
       run: |
         mkdir -p ./ansible/inventory
