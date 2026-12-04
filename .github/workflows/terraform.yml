@@ -53,15 +53,17 @@ on:
 permissions:
   contents: read
 
+env:
+  AWS_ACCESS_KEY_ID: ${{ secrets.AWS_ACCESS_KEY_ID }}
+  AWS_SECRET_ACCESS_KEY: ${{ secrets.AWS_SECRET_ACCESS_KEY }}
+  SSH_PUBLIC_KEY: ${{ secrets.SSH_PUBLIC_KEY }}
+  SSH_PRIVATE_KEY: ${{ secrets.SSH_PRIVATE_KEY }}
+
 jobs:
   terraform:
     name: 'Terraform'
     runs-on: ubuntu-26.04
     environment: jenkins
-    env:
-      AWS_ACCESS_KEY_ID: ${{ secrets.AWS_ACCESS_KEY_ID }}
-      AWS_SECRET_ACCESS_KEY: ${{ secrets.AWS_SECRET_ACCESS_KEY }}
-      SSH_PUBLIC_KEY: ${{ vars.SSH_PUBLIC_KEY }}
     defaults:
       run:
         working-directory: ./terraform_Jenkins
@@ -96,3 +98,29 @@ jobs:
       # Note: It is recommended to set up a required "strict" status check in your repository for "Terraform Cloud". See the documentation on "strict" required status checks for more information: https://help.github.com/en/github/administering-a-repository/types-of-required-status-checks
     - name: Terraform Apply
       run: terraform apply -auto-approve -input=false
+  ansible:
+    name: 'Ansible'
+    runs-on: ubuntu-26.04
+    environment: jenkins
+    defaults:
+      run:
+        working-directory: ./ansible
+
+    steps:
+    # Checkout the repository to the GitHub Actions runner
+    - name: Checkout
+      uses: actions/checkout@v4
+
+    - name: Install Ansible
+      run: |
+        sudo apt update
+        sudo apt install -y ansible
+    - name: setup ssh
+      run: |
+        mkdir -p ~/.ssh
+        echo "${{ env.SSH_PUBLIC_KEY }}" > ~/.ssh/id_rsa.pub
+        chmod 644 ~/.ssh/id_rsa.pub
+
+
+    # - name: Run Ansible Playbook
+    #   run: ansible-playbook playbook.yml
