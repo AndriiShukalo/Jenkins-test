@@ -101,6 +101,11 @@ jobs:
         terraform apply -auto-approve -input=false
         terraform output -json > tf_outputs.json
     
+    - name: Validate Terraform Outputs
+      run: |
+        cat tf_outputs.json
+        python3 -m json.tool tf_outputs.json
+
     - name: Generate Ansible Inventory
       run: |
         mkdir -p ./ansible/inventory
