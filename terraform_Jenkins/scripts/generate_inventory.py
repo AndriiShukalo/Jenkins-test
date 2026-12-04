@@ -16,7 +16,7 @@ def generate_inventory(data):
 
     lines.append("")
     lines.append("[servers:vars]")
-    lines.append("ansible_user=ec2-user")
+    lines.append("ansible_user=ubuntu")
     lines.append("ansible_ssh_private_key_file=~/.ssh/id_rsa")
 
     return "\n".join(lines)
