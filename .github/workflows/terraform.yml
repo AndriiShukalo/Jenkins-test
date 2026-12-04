@@ -100,11 +100,11 @@ jobs:
       run: terraform apply -auto-approve -input=false
     
     - name: Generate tf_outputs.json
-      run: terraform output -json > tf_outputs.json
+      run: terraform output -json | jq 'map_values(.value)' > tf_outputs.json
     
     - name: CAT json
       run: cat tf_outputs.json
-      
+
     - name: Generate Ansible Inventory
       run: |
         mkdir -p ./ansible/inventory
