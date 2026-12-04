@@ -99,7 +99,7 @@ jobs:
     - name: Terraform Apply
       run: |
         terraform apply -auto-approve -input=false
-        terraform ouput -json > tf_outputs.json
+        terraform output -json > tf_outputs.json
     
     - name: CAT json
       run: cat tf_outputs.json
