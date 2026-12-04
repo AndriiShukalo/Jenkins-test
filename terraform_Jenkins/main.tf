@@ -64,6 +64,12 @@ module "ec2_instance" {
       cidr_ipv4   = "0.0.0.0/0"
       description = "SSH from internal"
     }
+    jenkins = {
+      from_port   = 8080
+      ip_protocol = "tcp"
+      cidr_ipv4   = "0.0.0.0/0"
+      description = "SSH from internal"
+    }
   }
   tags = {
     application = "JenkinsCD"

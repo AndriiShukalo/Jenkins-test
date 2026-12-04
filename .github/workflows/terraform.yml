@@ -97,7 +97,19 @@ jobs:
       # On push to "main", build or change infrastructure according to Terraform configuration files
       # Note: It is recommended to set up a required "strict" status check in your repository for "Terraform Cloud". See the documentation on "strict" required status checks for more information: https://help.github.com/en/github/administering-a-repository/types-of-required-status-checks
     - name: Terraform Apply
-      run: terraform apply -auto-approve -input=false
+      run: |
+        terraform apply -auto-approve -input=false
+        terraform output -json > tf_outputs.json
+
+    - name: Generate Ansible Inventory
+      run: python3 scripts/generate_inventory.py terraform/tf_outputs.json > ansible/inventory/hosts.ini
+
+    - name: Upload Inventory
+      uses: actions/upload-artifact@v7
+      with:
+        name: inventory
+        path: ansible/inventory/hosts.ini
+
   ansible:
     name: 'Ansible'
     runs-on: ubuntu-26.04
@@ -112,6 +124,14 @@ jobs:
     - name: Checkout
       uses: actions/checkout@v4
 
+
+    - name: Download Inventory
+      uses: actions/download-artifact@v8
+      with:
+        name: inventory
+        path: ansible/inventory/
+
+
     - name: Install Ansible
       run: |
         sudo apt update
@@ -120,8 +140,7 @@ jobs:
       uses: webfactory/ssh-agent@v0.9.0
       with:
         ssh-private-key: ${{env.SSH_PRIVATE_KEY}}
+
+    - name: Playbook run
+      run: ansible-playbook -i inventory/hosts.ini playbook.yml
     
-
-
-    # - name: Run Ansible Playbook
-    #   run: ansible-playbook playbook.yml
