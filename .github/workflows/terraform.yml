@@ -63,7 +63,7 @@ jobs:
       AWS_SECRET_ACCESS_KEY: ${{ secrets.AWS_SECRET_ACCESS_KEY }}
     defaults:
       run:
-        working-directory: ./terraform
+        working-directory: ./terraform-Jenkins
 
     steps:
     # Checkout the repository to the GitHub Actions runner
