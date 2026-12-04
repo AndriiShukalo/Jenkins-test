@@ -46,11 +46,23 @@ resource "aws_key_pair" "jenkins" {
   key_name   = "jenkins"
   public_key = file("~/.ssh/id_rsa.pub")
 }
+
+data "aws_ami" "ubuntu" {
+  most_recent = true
+  owners      = ["099720109477"] # Canonical
+
+  filter {
+    name   = "name"
+    values = ["ubuntu/images/hvm-ssd-gp3/ubuntu-resolute-26.04-amd64-server-*"]
+  }
+
+}
+
 module "ec2_instance" {
   source = "terraform-aws-modules/ec2-instance/aws"
 
   name                        = "ec2-Jenkins"
-  ami                         = "ami-05253e540604dbbae"
+  ami                         = data.aws_ami.ubuntu.image_id
   associate_public_ip_address = true
   instance_type               = "t3.micro"
   key_name                    = "jenkins"
