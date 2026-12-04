@@ -97,13 +97,10 @@ jobs:
         sudo apt update
         sudo apt install -y ansible
 
-    - name: SSH Setup
-      run: |
-        mkdir -p ~/.ssh
-        echo "${{ env.SSH_PUBLIC_KEY }}" > ~/.ssh/id_rsa.pub
-        chmod 644 ~/.ssh/id_rsa.pub
-        echo "${{ env.SSH_PRIVATE_KEY }}" > ~/.ssh/id_rsa
-        chmod 600 ~/.ssh/id_rsa
+    - name: SSH setup
+      uses: webfactory/ssh-agent@v0.9.0
+      with:
+        ssh-private-key: ${{env.SSH_PRIVATE_KEY}}
 
     - name: Playbook run
       run: ansible-playbook -i inventory/hosts.ini playbook.yml
