@@ -4,3 +4,6 @@
 
 - name: Install Jenkins plugins
   ansible.builtin.import_playbook: playbooks/jenkins_plugins.yml
+
+- name: Configurate Jenkins
+  ansible.builtin.import_playbook: playbooks/jenkins_config.yml

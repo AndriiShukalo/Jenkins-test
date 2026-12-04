@@ -2,7 +2,7 @@
 - name: Configure CI-CD server
   hosts: Jenkins
   become: true
-
+  
   tasks:
     - name: Install dependencies and Ansible
       ansible.builtin.apt:
