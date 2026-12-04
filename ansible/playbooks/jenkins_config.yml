@@ -9,7 +9,7 @@
   tasks:
     - name: Copy configuration jenkins.yml
       ansible.builtin.copy:
-        src: "/configs/jenkins.yml"
+        src: "./configs/jenkins.yml"
         dest: "{{ jenkins_dir }}/jenkins.yml"
         owner: jenkins
         group: jenkins
@@ -23,10 +23,13 @@
         mode: "0755"
         owner: "root"
         group: "root"
+      notify:
+        - Daemon-reload
+        - Restart jenkins
       
     - name: Override jenkins.service to skip SetupWizard
       ansible.builtin.copy:
-        src: "/configs/override.conf"
+        src: "./configs/override.conf"
         dest: "{{ jenkins_service_override_dir }}/override.conf"
         owner: root
         group: root
@@ -38,3 +41,6 @@
       ansible.builtin.service:
         name: jenkins
         state: restarted
+    - name: Daemon-reload
+      ansible.builtin.systemd:
+        daemon_reload: true
