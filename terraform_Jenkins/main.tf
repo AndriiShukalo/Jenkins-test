@@ -50,6 +50,7 @@ module "ec2_instance" {
   source = "terraform-aws-modules/ec2-instance/aws"
 
   name                        = "ec2-Jenkins"
+  ami                         = "ami-05253e540604dbbae"
   associate_public_ip_address = true
   instance_type               = "t3.micro"
   key_name                    = "jenkins"
