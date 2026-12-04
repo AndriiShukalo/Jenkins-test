@@ -5,7 +5,7 @@ def generate_inventory(data):
     
     outputs = data
     
-    lines = ["[servers]"]
+    lines = ["[Jenkins]"]
 
     # Extract server IPs from Terraform outputs
     hosts = outputs.get("ec2_instance_ip", {}).get("value", [])
@@ -15,7 +15,7 @@ def generate_inventory(data):
     
 
     lines.append("")
-    lines.append("[servers:vars]")
+    lines.append("[Jenkins:vars]")
     lines.append("ansible_user=ubuntu")
     lines.append("ansible_ssh_private_key_file=~/.ssh/id_rsa")
 

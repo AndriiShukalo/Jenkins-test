@@ -100,5 +100,5 @@ jobs:
         ssh-private-key: ${{env.SSH_PRIVATE_KEY}}
 
     - name: Playbook run
-      run: ansible-playbook -i inventory/hosts.ini playbook.yml
+      run: ansible-playbook -i inventory/hosts.ini main.yml
     

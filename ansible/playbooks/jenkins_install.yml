@@ -1,12 +1,13 @@
 ---
 - name: Configure CI-CD server
-  hosts: all
+  hosts: Jenkins
   become: true
 
   tasks:
     - name: Install dependencies and Ansible
       ansible.builtin.apt:
         name:
+          - acl
           - fontconfig
           - openjdk-21-jre
           - ansible
