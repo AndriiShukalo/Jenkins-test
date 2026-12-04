@@ -55,7 +55,7 @@ jobs:
     - name: Terraform Apply
       run: |
         terraform apply -auto-approve -input=false
-        terraform output -json > tf_outputs.json
+        "$TERRAFORM_CLI_PATH/terraform-bin" output -json > tf_outputs.json
     
     - name: validate json
       run: python3 -m json.tool tf_outputs.json
