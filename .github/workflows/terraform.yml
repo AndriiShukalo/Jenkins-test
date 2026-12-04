@@ -105,14 +105,14 @@ jobs:
       run: |
         mkdir -p ./ansible/inventory
         python3 scripts/generate_inventory.py terraform/tf_outputs.json > ansible/inventory/hosts.ini
-      working_directory: ./
+      working-directory: ./
 
     - name: Upload Inventory
       uses: actions/upload-artifact@v7
       with:
         name: inventory
         path: ansible/inventory/hosts.ini
-      working_directory: ./
+      working-directory: ./
 
   ansible:
     name: 'Ansible'
