@@ -7,10 +7,10 @@
     jenkins_service_override_dir: /etc/systemd/system/jenkins.service.d
 
   tasks:
-    - name: Copy configuration jenkins.yml
+    - name: Copy configuration jenkins.yaml
       ansible.builtin.copy:
-        src: "./configs/jenkins.yml"
-        dest: "{{ jenkins_dir }}/jenkins.yml"
+        src: "./configs/jenkins.yaml"
+        dest: "{{ jenkins_dir }}/jenkins.yaml"
         owner: jenkins
         group: jenkins
         mode: "0640"
