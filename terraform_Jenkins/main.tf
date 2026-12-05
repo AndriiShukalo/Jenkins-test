@@ -42,10 +42,6 @@ module "vpc" {
 }
 
 
-resource "aws_key_pair" "jenkins" {
-  key_name   = "jenkins"
-  public_key = file("~/.ssh/id_rsa.pub")
-}
 
 data "aws_ami" "ubuntu" {
   most_recent = true
@@ -58,6 +54,40 @@ data "aws_ami" "ubuntu" {
 
 }
 
+resource "aws_iam_role" "ssm-access" {
+  name = "ssm-access"
+
+  # Terraform's "jsonencode" function converts a
+  # Terraform expression result to valid JSON syntax.
+  assume_role_policy = jsonencode({
+    Version = "2012-10-17"
+    Statement = [
+      {
+        Action = "sts:AssumeRole"
+        Effect = "Allow"
+        Sid    = ""
+        Principal = {
+          Service = "ec2.amazonaws.com"
+        }
+      },
+    ]
+  })
+
+  tags = {
+    tag-key = "ssm"
+  }
+}
+
+resource "aws_iam_role_policy_attachment" "ssm_access" {
+  role       = aws_iam_role.ssm-access.name
+  policy_arn = "arn:aws:iam::aws:policy/AmazonSSMManagedInstanceCore"
+}
+
+resource "aws_iam_instance_profile" "ec2_profile" {
+  name = "ec2-instance-profile"
+  role = aws_iam_role.ssm-access.name
+}
+
 module "ec2_instance" {
   source = "terraform-aws-modules/ec2-instance/aws"
 
@@ -65,18 +95,11 @@ module "ec2_instance" {
   ami                         = data.aws_ami.ubuntu.image_id
   associate_public_ip_address = true
   instance_type               = "t3.micro"
-  key_name                    = "jenkins"
-  monitoring                  = true
-  subnet_id                   = module.vpc.public_subnets[0]
-
+  #key_name                    = "jenkins"
+  monitoring           = true
+  subnet_id            = module.vpc.public_subnets[0]
+  iam_instance_profile = aws_iam_instance_profile.ec2_profile.name
   security_group_ingress_rules = {
-    ssh = {
-      from_port   = 22
-      to_port     = 22
-      ip_protocol = "tcp"
-      cidr_ipv4   = "0.0.0.0/0"
-      description = "SSH from internal"
-    }
     jenkins = {
       from_port   = 8080
       ip_protocol = "tcp"
