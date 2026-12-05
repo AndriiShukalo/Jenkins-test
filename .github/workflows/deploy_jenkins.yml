@@ -7,16 +7,15 @@ on:
   pull_request:
 
 permissions:
+  id-token: write
   contents: read
 
 env:
-  AWS_ACCESS_KEY_ID: ${{ secrets.AWS_ACCESS_KEY_ID }}
-  AWS_SECRET_ACCESS_KEY: ${{ secrets.AWS_SECRET_ACCESS_KEY }}
-  SSH_PUBLIC_KEY: ${{ secrets.SSH_PUBLIC_KEY }}
-  SSH_PRIVATE_KEY: ${{ secrets.SSH_PRIVATE_KEY }}
+  AWS_REGION: "eu-central-1"
 
 jobs:
   terraform:
+    
     name: 'Terraform'
     runs-on: ubuntu-26.04
     environment: jenkins
@@ -28,16 +27,20 @@ jobs:
     # Checkout the repository to the GitHub Actions runner
     - name: Checkout
       uses: actions/checkout@v4
-
+      
+    - name: configure aws credentials
+      uses: aws-actions/configure-aws-credentials@v6.3.0
+      with:
+        role-to-assume: arn:aws:iam::639267898899:role/GitHubActions-AssumeRoleWithAction
+        role-session-name: GitHub_to_AWS_via_FederatedOIDC
+        aws-region: ${{ env.AWS_REGION }}
+        
     # Install the latest version of Terraform CLI and configure the Terraform CLI configuration file with a Terraform Cloud user API token
     - name: Setup Terraform
-      uses: hashicorp/setup-terraform@v2.0.3
+      uses: hashicorp/setup-terraform@v4
+      with:
+        terraform_version: "1.17.3"
     
-    - name: copy id_rsa
-      run: |
-        mkdir -p ~/.ssh
-        echo "${{ env.SSH_PUBLIC_KEY }}" > ~/.ssh/id_rsa.pub
-        chmod 644 ~/.ssh/id_rsa.pub
     # Initialize a new or existing Terraform working directory by creating initial files, loading any remote state, downloading modules, etc.
     - name: Terraform Init
       run: terraform init
@@ -82,7 +85,14 @@ jobs:
     # Checkout the repository to the GitHub Actions runner
     - name: Checkout
       uses: actions/checkout@v4
-
+      
+    - name: configure aws credentials
+      uses: aws-actions/configure-aws-credentials@v6.3.0
+      with:
+        role-to-assume: arn:aws:iam::639267898899:role/GitHubActions-AssumeRoleWithAction
+        role-session-name: GitHub_to_AWS_via_FederatedOIDC
+        aws-region: ${{ env.AWS_REGION }}
+        
     - name: Download Inventory
       uses: actions/download-artifact@v8
       with:
@@ -93,11 +103,6 @@ jobs:
       run: |
         sudo apt update
         sudo apt install -y ansible
-
-    - name: SSH setup
-      uses: webfactory/ssh-agent@v0.9.0
-      with:
-        ssh-private-key: ${{env.SSH_PRIVATE_KEY}}
 
     - name: Playbook run
       run: ansible-playbook -i inventory/hosts.ini main.yml
