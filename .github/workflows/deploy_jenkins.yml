@@ -104,16 +104,19 @@ jobs:
     - name: Install Ansible
       run: |
         sudo apt update
-        sudo apt install -y ansible &&  \
-          python3 -m pip install \
-            boto3==${{ env.boto3_botocore_version }} \
-            botocore==${{ env.boto3_botocore_version }}
+        sudo apt install -y ansible
         
     - name: Install session-manager-plugin
       run: |
         curl "https://s3.amazonaws.com/session-manager-downloads/plugin/latest/ubuntu_64bit/session-manager-plugin.deb" -o "session-manager-plugin.deb"
         sudo dpkg -i session-manager-plugin.deb
-         
+    
+    - name: Install AWS SDK for Ansible
+      run: |
+        /opt/pipx/venvs/ansible-core/bin/python -m pip install \
+           boto3==${{ env.boto3_botocore_version }} \
+           botocore==${{ env.boto3_botocore_version }}
+    
     - name: Playbook run
       run: ansible-playbook -i inventory/hosts.ini main.yml
     
