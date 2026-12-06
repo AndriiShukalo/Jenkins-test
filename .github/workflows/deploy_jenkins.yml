@@ -31,7 +31,7 @@ jobs:
     - name: configure aws credentials
       uses: aws-actions/configure-aws-credentials@v6.3.0
       with:
-        role-to-assume: arn:aws:iam::639267898899:role/GitHubActions-AssumeRoleWithAction
+        role-to-assume: ${{ secrets.ARN_GITHUBACTIONS }}
         role-session-name: GitHub_to_AWS_via_FederatedOIDC
         aws-region: ${{ env.AWS_REGION }}
         
@@ -91,7 +91,7 @@ jobs:
     - name: configure aws credentials
       uses: aws-actions/configure-aws-credentials@v6.3.0
       with:
-        role-to-assume: arn:aws:iam::639267898899:role/GitHubActions-AssumeRoleWithAction
+        role-to-assume: ${{ secrets.ARN_GITHUBACTIONS }}
         role-session-name: GitHub_to_AWS_via_FederatedOIDC
         aws-region: ${{ env.AWS_REGION }}
         
@@ -117,12 +117,18 @@ jobs:
       run: |
         curl "https://s3.amazonaws.com/session-manager-downloads/plugin/latest/ubuntu_64bit/session-manager-plugin.deb" -o "session-manager-plugin.deb"
         sudo dpkg -i session-manager-plugin.deb
-    
+        
+      
     - name: Install AWS SDK for Ansible
       run: |
         /opt/pipx/venvs/ansible-core/bin/python -m pip install \
            boto3==${{ env.boto3_botocore_version }} \
            botocore==${{ env.boto3_botocore_version }}
+    
+    - name: Create .env file
+      run: |
+        echo ${{ secrets.JENKINS_USER }} > /playbooks/configs/.env
+        echo ${{ secrets.JENKINS_PASS }} > /playbooks/configs/.env
     
     - name: Playbook run
       run: ansible-playbook -i inventory/hosts.ini main.yml
