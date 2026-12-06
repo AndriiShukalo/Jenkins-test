@@ -1,6 +1,9 @@
 ---
 - name: Install Jenkins
   ansible.builtin.import_playbook: playbooks/jenkins_install.yml
+  
+- name: Install Terraform
+  ansible.builtin.import_playbook: playbooks/terraform_install.yml
 
 - name: Install Jenkins plugins
   ansible.builtin.import_playbook: playbooks/jenkins_plugins.yml
