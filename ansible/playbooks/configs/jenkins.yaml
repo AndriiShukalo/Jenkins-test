@@ -32,7 +32,6 @@ jobs:
             external('my-jobs/*.groovy')
             removeAction('DELETE')
             removeViewAction('DELETE')
-            sandbox(true)
           }
         }
       }
