@@ -22,7 +22,7 @@ terraform {
   }
 }
 resource "aws_s3_bucket" "transfer_bucket" {
- 
+
   bucket = "ssm-ansible-bucket-tgb"
 
   tags = {
@@ -80,7 +80,7 @@ resource "aws_iam_role" "ssm-access" {
         }
       },
     ]
-  },
+    },
   )
 
   tags = {

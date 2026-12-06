@@ -14,10 +14,10 @@ output "ec2_instance_ip" {
 
 output "s3_ansible_bucket" {
   description = "bucket for transfer files via ssm"
-  value       =  aws_s3_bucket.transfer_bucket.bucket
+  value       = aws_s3_bucket.transfer_bucket.bucket
 }
 
 output "aws_region" {
   description = "aws region"
-  value       =  var.aws_region
+  value       = var.aws_region
 }
