@@ -24,6 +24,22 @@
         group: jenkins
         mode: "0600"
 
+    - name: Ensure /var/lib/jenkins/jobs directory exists
+      ansible.builtin.file:
+        path: "{{ jenkins_dir }}/jobs"
+        state: directory
+        mode: "0755"
+        owner: jenkins
+        group: jenkins
+
+    - name: Copy job configuration files
+      ansible.builtin.copy:
+        src: "./configs/jobs/"
+        dest: "{{ jenkins_dir }}/jobs/"
+        owner: jenkins
+        group: jenkins
+        mode: "0640"
+
     - name: Ensure /etc/systemd/system/jenkins.service.d directory exists
       ansible.builtin.file:
         path: "{{ jenkins_service_override_dir }}"
