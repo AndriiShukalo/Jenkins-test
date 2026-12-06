@@ -25,11 +25,11 @@ jobs:
       freeStyleJob('seed-jobs') {
         steps {
           shell('''
-              mkdir -p jobs
-              cp -f /var/lib/jenkins/jobs/*.groovy jobs/
+              mkdir -p my-jobs
+              cp -f /var/lib/jenkins/my-jobs/*.groovy my-jobs/
             ''')
           dsl {
-            external('jobs/*.groovy')
+            external('my-jobs/*.groovy')
             removeAction('DELETE')
             removeViewAction('DELETE')
           }

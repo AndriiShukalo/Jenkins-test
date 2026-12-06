@@ -26,7 +26,7 @@
 
     - name: Ensure /var/lib/jenkins/jobs directory exists
       ansible.builtin.file:
-        path: "{{ jenkins_dir }}/jobs"
+        path: "{{ jenkins_dir }}/my-jobs"
         state: directory
         mode: "0755"
         owner: jenkins
@@ -34,8 +34,8 @@
 
     - name: Copy job configuration files
       ansible.builtin.copy:
-        src: "./configs/jobs/"
-        dest: "{{ jenkins_dir }}/jobs/"
+        src: "./configs/my-jobs/"
+        dest: "{{ jenkins_dir }}/my-jobs/"
         owner: jenkins
         group: jenkins
         mode: "0640"
