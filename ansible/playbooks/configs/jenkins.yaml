@@ -25,7 +25,7 @@ jobs:
       freeStyleJob('seed-jobs') {
         steps {
           dsl {
-            external('/var/lib/jenkins/jobs/*.groovy')
+            external('jobs/*.groovy')
             removeAction('DELETE')
             removeViewAction('DELETE')
           }
