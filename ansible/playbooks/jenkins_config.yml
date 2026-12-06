@@ -24,7 +24,7 @@
         group: jenkins
         mode: "0600"
 
-    - name: Ensure /var/lib/jenkins/jobs directory exists
+    - name: Ensure /var/lib/jenkins/my-jobs directory exists
       ansible.builtin.file:
         path: "{{ jenkins_dir }}/my-jobs"
         state: directory
