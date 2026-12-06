@@ -1,0 +1,128 @@
+name: 'Jenkins deploy'
+
+on:
+  workflow_dispatch:
+  push:
+    branches: [ "main" ]
+  pull_request:
+    branches: [ "main" ]
+
+permissions:
+  id-token: write
+  contents: read
+
+jobs:
+  terraform:
+    
+    name: 'Terraform'
+    runs-on: ubuntu-26.04
+    environment: jenkins
+    env:
+      terraform_version: "1.17.3" 
+    defaults:
+      run:
+        working-directory: ./terraform_Jenkins
+
+    steps:
+    # Checkout the repository to the GitHub Actions runner
+    - name: Checkout
+      uses: actions/checkout@v4
+      
+    - name: configure aws credentials
+      uses: aws-actions/configure-aws-credentials@v6.3.0
+      with:
+        role-to-assume: ${{ secrets.ARN_GITHUBACTIONS }}
+        role-session-name: GitHub_to_AWS_via_FederatedOIDC
+        aws-region: ${{ vars.AWS_REGION }}
+        
+    # Install the latest version of Terraform CLI and configure the Terraform CLI configuration file with a Terraform Cloud user API token
+    - name: Setup Terraform
+      uses: hashicorp/setup-terraform@v4
+      with:
+        terraform_version: ${{ env.terraform_version }}
+    
+    # Initialize a new or existing Terraform working directory by creating initial files, loading any remote state, downloading modules, etc.
+    - name: Terraform Init
+      run: terraform init
+
+    # Checks that all Terraform configuration files adhere to a canonical format
+    - name: Terraform Format
+      run: terraform fmt -check
+
+    # Generates an execution plan for Terraform
+    - name: Terraform Plan
+      run: terraform plan -input=false
+
+      # On push to "main", build or change infrastructure according to Terraform configuration files
+      # Note: It is recommended to set up a required "strict" status check in your repository for "Terraform Cloud". See the documentation on "strict" required status checks for more information: https://help.github.com/en/github/administering-a-repository/types-of-required-status-checks
+    - name: Terraform Apply
+      run: |
+        terraform apply -auto-approve -input=false
+        "$TERRAFORM_CLI_PATH/terraform-bin" output -json > tf_outputs.json
+        
+    - name: Generate Ansible Inventory
+      run: |
+        mkdir -p ./ansible/inventory
+        python3 terraform_Jenkins/scripts/generate_inventory.py terraform_Jenkins/tf_outputs.json > ansible/inventory/hosts.ini
+      working-directory: ./
+
+    - name: Upload Inventory
+      uses: actions/upload-artifact@v7
+      with:
+        name: inventory
+        path: ansible/inventory/hosts.ini
+
+  ansible:
+    name: 'Ansible'
+    runs-on: ubuntu-26.04
+    environment: jenkins
+    env:
+      boto3_botocore_version: "1.44.16"
+    needs: terraform
+    defaults:
+      run:
+        working-directory: ./ansible
+    
+    steps:
+    # Checkout the repository to the GitHub Actions runner
+    - name: Checkout
+      uses: actions/checkout@v4
+      
+    - name: configure aws credentials
+      uses: aws-actions/configure-aws-credentials@v6.3.0
+      with:
+        role-to-assume: ${{ secrets.ARN_GITHUBACTIONS }}
+        role-session-name: GitHub_to_AWS_via_FederatedOIDC
+        aws-region: ${{ vars.AWS_REGION }}
+        
+    - name: Download Inventory
+      uses: actions/download-artifact@v8
+      with:
+        name: inventory
+        path: ansible/inventory/
+
+    - name: Install Ansible
+      run: |
+        sudo apt update
+        sudo apt install -y ansible
+        
+    - name: Install session-manager-plugin
+      run: |
+        curl "https://s3.amazonaws.com/session-manager-downloads/plugin/latest/ubuntu_64bit/session-manager-plugin.deb" -o "session-manager-plugin.deb"
+        sudo dpkg -i session-manager-plugin.deb
+        
+      
+    - name: Install AWS SDK for Ansible
+      run: |
+        /opt/pipx/venvs/ansible-core/bin/python -m pip install \
+           boto3==${{ env.boto3_botocore_version }} \
+           botocore==${{ env.boto3_botocore_version }}
+    
+    - name: Create .env file
+      run: |
+        echo "JENKINS_USER=${{ secrets.JENKINS_USER }}" > ./playbooks/configs/.env
+        echo "JENKINS_PASS=${{ secrets.JENKINS_PASS }}" >> ./playbooks/configs/.env
+    
+    - name: Playbook run
+      run: ansible-playbook -i inventory/hosts.ini main.yml
+    
