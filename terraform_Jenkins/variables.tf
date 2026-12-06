@@ -4,13 +4,6 @@ variable "aws_region" {
   default     = "eu-north-1"
 }
 
-
-variable "tfstate_bucket_name" {
-  description = "Name of the Terraform state bucket"
-  type        = string
-  default     = "tfstate-bucket-jenkins"
-}
-
 variable "transfer_bucket_name" {
   description = "Name of the S3 bucket for Ansible file transfer via SSM"
   type        = string

@@ -24,7 +24,7 @@ terraform {
 
 resource "aws_s3_bucket" "tfstate_bucket" {
 
-  bucket = var.tfstate_bucket_name
+  bucket = "devops-team2-jenkinstfstate"
 
   tags = {
     Name        = "tfstate-bucket-jenkins"
