@@ -31,9 +31,7 @@
         mode: "0755"
         owner: "root"
         group: "root"
-      notify:
-        - Daemon-reload
-        - Restart jenkins
+
       
     - name: Override jenkins.service to skip SetupWizard
       ansible.builtin.copy:
@@ -42,8 +40,9 @@
         owner: root
         group: root
         mode: "0640"
-      notify: Restart jenkins
-  
+      notify: 
+        - Restart jenkins
+        - Daemon-reload
   handlers:
     - name: Restart jenkins
       ansible.builtin.service:
