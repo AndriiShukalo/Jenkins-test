@@ -15,6 +15,14 @@
         group: jenkins
         mode: "0640"
       notify: Restart jenkins
+    
+    - name: Copy env file to jenkins directory
+      ansible.builtin.copy:
+        src: "./configs/.env"
+        dest: "{{ jenkins_dir }}/.env"
+        owner: jenkins
+        group: jenkins
+        mode: "0600"
 
     - name: Ensure /etc/systemd/system/jenkins.service.d directory exists
       ansible.builtin.file:
