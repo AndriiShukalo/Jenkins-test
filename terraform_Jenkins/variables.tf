@@ -1,5 +1,5 @@
 variable "aws_region" {
   description = "Name of AWS region"
   type        = string
-  default     = "eu-north-1"
+  default     = "eu-central-1"
 }
