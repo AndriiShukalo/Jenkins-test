@@ -19,6 +19,8 @@ jobs:
     name: 'Terraform'
     runs-on: ubuntu-26.04
     environment: jenkins
+    env:
+      terraform_version: "1.17.3" 
     defaults:
       run:
         working-directory: ./terraform_Jenkins
@@ -39,7 +41,7 @@ jobs:
     - name: Setup Terraform
       uses: hashicorp/setup-terraform@v4
       with:
-        terraform_version: "1.17.3"
+        terraform_version: ${{ env.terraform_version }}
     
     # Initialize a new or existing Terraform working directory by creating initial files, loading any remote state, downloading modules, etc.
     - name: Terraform Init
@@ -120,8 +122,8 @@ jobs:
     
     - name: Create .env file
       run: |
-        echo ${{ secrets.JENKINS_USER }} > /playbooks/configs/.env
-        echo ${{ secrets.JENKINS_PASS }} > /playbooks/configs/.env
+        echo ${{ secrets.JENKINS_USER }} > ./playbooks/configs/.env
+        echo ${{ secrets.JENKINS_PASS }} > ./playbooks/configs/.env
     
     - name: Playbook run
       run: ansible-playbook -i inventory/hosts.ini main.yml
