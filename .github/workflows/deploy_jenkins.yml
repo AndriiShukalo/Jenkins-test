@@ -95,13 +95,6 @@ jobs:
         role-session-name: GitHub_to_AWS_via_FederatedOIDC
         aws-region: ${{ env.AWS_REGION }}
         
-    - name: Test SSM access
-      run: |
-        aws ssm describe-instance-information
-        aws ssm start-session \
-          --target i-020f625fce30d0c48 \
-          --region eu-central-1   
-          
     - name: Download Inventory
       uses: actions/download-artifact@v8
       with:
