@@ -83,7 +83,7 @@ jobs:
     needs: terraform
     defaults:
       run:
-        working-directory: ./Ansible
+        working-directory: ./ansible
     
     steps:
     # Checkout the repository to the GitHub Actions runner
