@@ -21,7 +21,16 @@ terraform {
     encrypt = true
   }
 }
+resource "aws_s3_bucket" "transfer_bucket" {
+ 
+  bucket = "ssm-ansible-bucket-tgb"
 
+  tags = {
+    Name        = "ssmbucket"
+    Environment = "Dev"
+  }
+
+}
 module "vpc" {
   source = "terraform-aws-modules/vpc/aws"
 
@@ -71,22 +80,29 @@ resource "aws_iam_role" "ssm-access" {
         }
       },
     ]
-  })
+  },
+  )
 
   tags = {
     tag-key = "ssm"
   }
 }
 
+
 resource "aws_iam_role_policy_attachment" "ssm_access" {
   role       = aws_iam_role.ssm-access.name
   policy_arn = "arn:aws:iam::aws:policy/AmazonSSMManagedInstanceCore"
 }
 
+resource "aws_iam_role_policy_attachment" "s3" {
+  role       = aws_iam_role.ssm-access.name
+  policy_arn = "arn:aws:iam::aws:policy/AmazonS3ReadOnlyAccess"
+}
 resource "aws_iam_instance_profile" "ec2_profile" {
   name = "ec2-instance-profile"
   role = aws_iam_role.ssm-access.name
 }
+
 
 module "ec2_instance" {
   source = "terraform-aws-modules/ec2-instance/aws"
@@ -115,39 +131,3 @@ module "ec2_instance" {
 
   putin_khuylo = true
 }
-
-#   egress_rules = {
-#     all = {
-#       ip_protocol = "-1"
-#       cidr_ipv4   = "0.0.0.0/0"
-#     }
-#   }
-
-#   tags = {
-#     Environment = "dev"
-#   }
-# }
-
-# resource "aws_iam_role" "ssh_role" {
-#   name = "ssh_role"
-
-#   # Terraform's "jsonencode" function converts a
-#   # Terraform expression result to valid JSON syntax.
-#   assume_role_policy = jsonencode({
-#     Version = "2012-10-17"
-#     Statement = [
-#       {
-#         Action = "sts:AssumeRole"
-#         Effect = "Allow"
-#         Sid    = ""
-#         Principal = {
-#           Service = "ec2.amazonaws.com"
-#         }
-#       },
-#     ]
-#   })
-
-#   tags = {
-#     tag-key = "tag-value"
-#   }
-# }

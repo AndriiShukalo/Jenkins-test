@@ -7,17 +7,22 @@ def generate_inventory(data):
     
     lines = ["[Jenkins]"]
 
-    # Extract server IPs from Terraform outputs
-    hosts = outputs.get("ec2_instance_ip", {}).get("value", [])
+    # Extract values for hosts.ini from Terraform outputs
+    hosts = outputs.get("ec2_instance_id", {}).get("value", [])
+    aws_region = outputs.get("aws_region", {}).get("value", [])
+    s3_transfer_bucket = outputs.get("s3_ansible_bucket", {}).get("value", [])
+
     hosts = [hosts]
-    for index, ip in enumerate(hosts, start=1):
-        lines.append(f"Jenkins{index} ansible_host={ip}")
+    for index, id in enumerate(hosts, start=1):
+        lines.append(f"Jenkins-instance{index} ansible_host={id}")
     
 
     lines.append("")
     lines.append("[Jenkins:vars]")
-    lines.append("ansible_user=ubuntu")
-    lines.append("ansible_ssh_private_key_file=~/.ssh/id_rsa")
+    lines.append("ansible_connection=amazon.aws.aws_ssm")
+    lines.append(f"ansible_aws_ssm_region={aws_region}")
+    lines.append(f"ansible_aws_ssm_bucket_name={s3_transfer_bucket}")
+
 
     return "\n".join(lines)
   
