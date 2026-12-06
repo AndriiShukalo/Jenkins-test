@@ -77,7 +77,7 @@ jobs:
     runs-on: ubuntu-26.04
     environment: jenkins
     env:
-      boto3_botocore_version: "1.44.19"
+      boto3_botocore_version: "1.44.16"
     needs: terraform
     defaults:
       run:
