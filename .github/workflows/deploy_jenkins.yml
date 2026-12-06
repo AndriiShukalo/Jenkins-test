@@ -112,7 +112,7 @@ jobs:
         sudo dpkg -i session-manager-plugin.deb
 
     - name: Install AWS SDK for Ansible
-      run: python3 -m pip install boto3-${{env.boto3_botocore_version}} botocore-${{env.boto3_botocore_version}}
+      run: python3 -m pip install boto3==${{env.boto3_botocore_version}} botocore==${{env.boto3_botocore_version}}
          
     - name: Playbook run
       run: ansible-playbook -i inventory/hosts.ini main.yml
