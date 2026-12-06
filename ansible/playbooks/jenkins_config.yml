@@ -44,10 +44,10 @@
         - Restart jenkins
         - Daemon-reload
   handlers:
+    - name: Daemon-reload
+      ansible.builtin.systemd:
+        daemon_reload: true
     - name: Restart jenkins
       ansible.builtin.service:
         name: jenkins
         state: restarted
-    - name: Daemon-reload
-      ansible.builtin.systemd:
-        daemon_reload: true
