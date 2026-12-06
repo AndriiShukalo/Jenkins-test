@@ -105,8 +105,9 @@ jobs:
       run: |
         sudo apt update
         sudo apt install -y ansible \
-          python3-boto3==${{env.boto3_botocore_version}} \
-          python3-botocore==${{env.boto3_botocore_version}}
+          python3 -m pip install \
+            boto3==${{ env.boto3_botocore_version }} \
+            botocore==${{ env.boto3_botocore_version }}
         
     - name: Install session-manager-plugin
       run: |
