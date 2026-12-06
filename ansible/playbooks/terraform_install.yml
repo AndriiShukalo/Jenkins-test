@@ -3,7 +3,9 @@
   become: true
   vars:
     hashicorp_keyring: /usr/share/keyrings/hashicorp-archive-keyring.gpg
-    terraform_version: "1.17.3"
+    terraform_version: "1.17.3-1"
+
+
   tasks:
     - name: Install prerequisites for APT repository
       ansible.builtin.apt:
