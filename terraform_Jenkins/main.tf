@@ -85,6 +85,14 @@ module "ec2_instance" {
   iam_instance_profile         = module.iam_role_ec2.instance_profile_name
   security_group_ingress_rules = var.security_group_ingress_rules
 
+  root_block_device = [
+    {
+      volume_size           = 20
+      volume_type           = "gp3"
+      delete_on_termination = true
+    }
+  ]
+
   tags = var.infrastructure_tags
 
   putin_khuylo = true
