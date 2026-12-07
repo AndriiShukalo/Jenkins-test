@@ -3,7 +3,7 @@ name: 'Jenkins deploy'
 on:
   workflow_dispatch:
   push:
-    branches: [ "main" , "SC-132-Automated-Jenkins-deploy-and-pipeline-start"]
+    branches: [ "main" ]
   pull_request:
     branches: [ "main" ]
 

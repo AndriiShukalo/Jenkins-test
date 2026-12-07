@@ -16,6 +16,7 @@
       - credentials-binding
       - ssh-agent
       - ansible
+      - ws-cleanup
 
   tasks:
     - name: Ensure Java is installed
