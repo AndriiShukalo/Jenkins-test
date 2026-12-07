@@ -86,8 +86,8 @@ module "ec2_instance" {
   security_group_ingress_rules = var.security_group_ingress_rules
 
   root_block_device = {
-    volume_size           = 20
-    volume_type           = "gp3"
+    size                  = 20
+    type                  = "gp3"
     delete_on_termination = true
   }
 
