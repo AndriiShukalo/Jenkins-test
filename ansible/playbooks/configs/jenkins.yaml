@@ -20,3 +20,19 @@ credentials:
               privateKeySource:
                 directEntry:
                   privateKey: "${readFile:/var/lib/jenkins/.ssh/ansible_key}"
+                  
+jobs:
+  - script: >
+      freeStyleJob('seed-jobs') {
+        steps {
+          shell('''
+              mkdir -p my-jobs
+              cp -f /var/lib/jenkins/my-jobs/*.groovy my-jobs/
+            ''')
+          dsl {
+            external('my-jobs/*.groovy')
+            removeAction('DELETE')
+            removeViewAction('DELETE')
+          }
+        }
+      }

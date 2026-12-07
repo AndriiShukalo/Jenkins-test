@@ -35,7 +35,7 @@ jobs:
         role-session-name: GitHub_to_AWS_via_FederatedOIDC
         aws-region: ${{ vars.AWS_REGION }}
         
-    # Install the latest version of Terraform CLI and configure the Terraform CLI configuration file with a Terraform Cloud user API token
+    # Install Terraform CLI
     - name: Setup Terraform
       uses: hashicorp/setup-terraform@v4
       with:
@@ -53,8 +53,6 @@ jobs:
     - name: Terraform Plan
       run: terraform plan -input=false
 
-      # On push to "main", build or change infrastructure according to Terraform configuration files
-      # Note: It is recommended to set up a required "strict" status check in your repository for "Terraform Cloud". See the documentation on "strict" required status checks for more information: https://help.github.com/en/github/administering-a-repository/types-of-required-status-checks
     - name: Terraform Apply
       run: |
         terraform apply -var="transfer_bucket_name=${{ vars.TRANSFER_BUCKET_NAME }}" -auto-approve -input=false
