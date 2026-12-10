@@ -118,8 +118,8 @@ jobs:
     
     - name: Create .env file
       run: |
-        echo "JENKINS_USER=${{ secrets.JENKINS_USER }}" > ./roles/files/.env
-        echo "JENKINS_PASS=${{ secrets.JENKINS_PASS }}" >> ./roles/files/.env
+        echo "JENKINS_USER=${{ secrets.JENKINS_USER }}" > ./roles/Jenkins/files/.env
+        echo "JENKINS_PASS=${{ secrets.JENKINS_PASS }}" >> ./roles/Jenkins/files/.env
     
     - name: Playbook run
       run: ansible-playbook -i inventory/hosts.ini main.yml
