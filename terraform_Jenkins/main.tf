@@ -12,15 +12,15 @@ provider "aws" {
   region = "eu-north-1"
 }
 
-# terraform {
+terraform {
 
-#   backend "s3" {
-#     bucket  = "devops-team2-jenkinstfstate123"
-#     key     = "terraform.tfstate"
-#     region  = "eu-north-1"
-#     encrypt = true
-#   }
-# }
+  backend "s3" {
+    bucket  = "devops-team2-jenkinstfstate123"
+    key     = "terraform.tfstate"
+    region  = "eu-north-1"
+    encrypt = true
+  }
+}
 
 resource "aws_s3_bucket" "tfstate_bucket" {
 
