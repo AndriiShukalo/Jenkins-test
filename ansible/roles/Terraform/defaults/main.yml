@@ -1,0 +1,2 @@
+hashicorp_keyring: /usr/share/keyrings/hashicorp-archive-keyring.gpg
+terraform_version: "1.17.3-1"
