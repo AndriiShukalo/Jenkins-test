@@ -9,125 +9,90 @@ terraform {
 
 
 provider "aws" {
-  region = "eu-central-1"
+  region = "eu-north-1"
 }
 
 terraform {
 
   backend "s3" {
-    bucket  = "tfstate-bucket-softserve"
+    bucket  = "devops-team2-jenkinstfstate"
     key     = "terraform.tfstate"
-    region  = "eu-central-1"
+    region  = "eu-north-1"
     encrypt = true
   }
 }
-resource "aws_s3_bucket" "transfer_bucket" {
 
-  bucket = "ssm-ansible-bucket-tgb"
+resource "aws_s3_bucket" "tfstate_bucket" {
+
+  bucket = "devops-team2-jenkinstfstate"
 
   tags = {
-    Name        = "ssmbucket"
+    Name        = "tfstate-bucket-jenkins"
     Environment = "Dev"
   }
 
+  lifecycle {
+    prevent_destroy = true
+  }
 }
+
+# Bucket for Ansible ability to transfer files via SSM
+resource "aws_s3_bucket" "transfer_bucket" {
+
+  bucket = var.transfer_bucket_name
+
+  tags = var.infrastructure_tags
+
+}
+
+# VPC for Jenkins
 module "vpc" {
   source = "terraform-aws-modules/vpc/aws"
 
-  name = "jenkins-vpc"
-  cidr = "10.0.0.0/16"
+  name = var.vpc_name
+  cidr = var.vpc_cidr
 
-  azs                = ["eu-central-1a"]
-  private_subnets    = ["10.0.1.0/24"]
-  public_subnets     = ["10.0.101.0/24"]
+  azs                = var.vpc_azs
+  private_subnets    = var.vpc_private_subnets
+  public_subnets     = var.vpc_public_subnets
   putin_khuylo       = true
   enable_nat_gateway = true
-  # enable_vpn_gateway = true
 
-  tags = {
-    application = "JenkinsCD"
-    Environment = "dev"
-  }
+  tags = var.infrastructure_tags
 }
 
+module "iam_role_ec2" {
+  source    = "./modules/iam"
+  role_name = "ec2-jenkins-role"
+  policy_arns = [
+    "arn:aws:iam::aws:policy/AmazonS3FullAccess",
+    "arn:aws:iam::aws:policy/AmazonSSMManagedInstanceCore"
+  ]
 
-
-data "aws_ami" "ubuntu" {
-  most_recent = true
-  owners      = ["099720109477"] # Canonical
-
-  filter {
-    name   = "name"
-    values = ["ubuntu/images/hvm-ssd-gp3/ubuntu-noble-24.04-amd64-server-*"]
-  }
-
+  tags = var.infrastructure_tags
 }
 
-resource "aws_iam_role" "ssm-access" {
-  name = "ssm-access"
-
-  # Terraform's "jsonencode" function converts a
-  # Terraform expression result to valid JSON syntax.
-  assume_role_policy = jsonencode({
-    Version = "2012-10-17"
-    Statement = [
-      {
-        Action = "sts:AssumeRole"
-        Effect = "Allow"
-        Sid    = ""
-        Principal = {
-          Service = "ec2.amazonaws.com"
-        }
-      },
-    ]
-    },
-  )
-
-  tags = {
-    tag-key = "ssm"
-  }
-}
-
-
-resource "aws_iam_role_policy_attachment" "ssm_access" {
-  role       = aws_iam_role.ssm-access.name
-  policy_arn = "arn:aws:iam::aws:policy/AmazonSSMManagedInstanceCore"
-}
-
-resource "aws_iam_role_policy_attachment" "s3" {
-  role       = aws_iam_role.ssm-access.name
-  policy_arn = "arn:aws:iam::aws:policy/AmazonS3ReadOnlyAccess"
-}
-resource "aws_iam_instance_profile" "ec2_profile" {
-  name = "ec2-instance-profile"
-  role = aws_iam_role.ssm-access.name
-}
-
-
+# EC2 instance for Jenkins
 module "ec2_instance" {
   source = "terraform-aws-modules/ec2-instance/aws"
 
-  name                        = "ec2-Jenkins"
-  ami                         = data.aws_ami.ubuntu.image_id
-  associate_public_ip_address = true
-  instance_type               = "t3.micro"
-  #key_name                    = "jenkins"
-  monitoring           = true
-  subnet_id            = module.vpc.public_subnets[0]
-  iam_instance_profile = aws_iam_instance_profile.ec2_profile.name
-  security_group_ingress_rules = {
-    jenkins = {
-      from_port   = 8080
-      ip_protocol = "tcp"
-      cidr_ipv4   = "0.0.0.0/0"
-      description = "SSH from internal"
-    }
+  name                         = var.ec2_name
+  ami                          = var.ami_id
+  associate_public_ip_address  = true
+  instance_type                = var.instance_type
+  monitoring                   = true
+  subnet_id                    = module.vpc.public_subnets[0]
+  iam_instance_profile         = module.iam_role_ec2.instance_profile_name
+  security_group_ingress_rules = var.security_group_ingress_rules
+
+  root_block_device = {
+    size                  = 20
+    type                  = "gp3"
+    delete_on_termination = true
   }
-  tags = {
-    application = "JenkinsCD"
-    Terraform   = "true"
-    Environment = "dev"
-  }
+
+
+  tags = var.infrastructure_tags
 
   putin_khuylo = true
 }
