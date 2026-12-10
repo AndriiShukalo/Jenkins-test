@@ -1,6 +1,6 @@
 - name: Ensure Java is installed
   ansible.builtin.apt:
-    name: openjdk-17-jdk
+    name: "{{ java_version }}"
     state: present
     update_cache: true
 

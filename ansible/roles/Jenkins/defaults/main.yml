@@ -1,6 +1,6 @@
 #vars for install.yml
 jenkins_version: "2.580.3"
-
+java_version: "openjdk-25-jre"
 #Defaults for plugins.yml
 jenkins_war_path: /usr/share/java/jenkins.war
 jenkins_plugins_dir: /var/lib/jenkins/plugins
