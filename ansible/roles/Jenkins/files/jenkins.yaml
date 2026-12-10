@@ -20,6 +20,7 @@ credentials:
               privateKeySource:
                 directEntry:
                   privateKey: "${readFile:/var/lib/jenkins/.ssh/ansible_key}"
+                  
 jobs:
   - script: >
       freeStyleJob('seed-jobs') {

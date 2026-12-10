@@ -1,0 +1,31 @@
+- name: Ensure Java is installed
+  ansible.builtin.apt:
+    name: openjdk-17-jdk
+    state: present
+    update_cache: true
+
+- name: Ensure Jenkins plugins directory exists
+  ansible.builtin.file:
+    path: "{{ jenkins_plugins_dir }}"
+    state: directory
+    owner: jenkins
+    group: jenkins
+    mode: "0755"
+
+- name: Download jenkins-plugin-manager.jar
+  ansible.builtin.get_url:
+    url: "{{ plugin_manager_url }}"
+    dest: /tmp/jenkins-plugin-manager.jar
+    mode: "0644"
+
+- name: Run jenkins-plugin-manager.jar to install plugins
+  ansible.builtin.command:
+    cmd: >
+      java -jar /tmp/jenkins-plugin-manager.jar
+      --war {{ jenkins_war_path }}
+      --plugin-download-directory {{ jenkins_plugins_dir }}
+      --plugins {{ jenkins_plugins | join(' ') }}
+  become_user: jenkins
+  register: plugin_manager_out
+  changed_when: "'Downloading' in plugin_manager_out.stdout or 'Upgrading' in plugin_manager_out.stdout"
+  notify: Restart jenkins

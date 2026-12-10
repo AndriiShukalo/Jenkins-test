@@ -1,0 +1,8 @@
+---
+- name: Installing and Configuring Jenkins to run application CI/CD
+  hosts: Jenkins
+  become: true
+
+  roles:
+    - Jenkins
+    - Terraform

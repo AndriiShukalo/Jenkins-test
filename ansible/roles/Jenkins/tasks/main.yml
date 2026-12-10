@@ -1,0 +1,9 @@
+---
+- name: Install Jenkins and dependencies
+  ansible.builtin.import_tasks: install.yml
+
+- name: Install Jenkins plugins
+  ansible.builtin.import_tasks: plugins.yml
+
+- name: Configure Jenkins
+  ansible.builtin.import_tasks: configure.yml

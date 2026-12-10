@@ -1,0 +1,21 @@
+#vars for install.yml
+jenkins_version: "2.580.3"
+
+#Defaults for plugins.yml
+jenkins_war_path: /usr/share/java/jenkins.war
+jenkins_plugins_dir: /var/lib/jenkins/plugins
+plugin_manager_version: "2.13.2"
+plugin_manager_url: "https://github.com/jenkinsci/plugin-installation-manager-tool/releases/download/{{ plugin_manager_version }}/jenkins-plugin-manager-{{ plugin_manager_version }}.jar"
+jenkins_plugins:
+  - configuration-as-code
+  - job-dsl
+  - workflow-aggregator
+  - git
+  - credentials-binding
+  - ssh-agent
+  - ansible
+  - ws-cleanup
+
+#Defaults for configure.yml
+jenkins_dir: /var/lib/jenkins
+jenkins_service_override_dir: /etc/systemd/system/jenkins.service.d

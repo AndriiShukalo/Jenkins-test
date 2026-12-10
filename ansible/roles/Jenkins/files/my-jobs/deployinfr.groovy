@@ -8,7 +8,7 @@ pipelineJob('deploy-infrastructure') {
             scm {
                 git {
                     remote {
-                        url('https://github.com/AndriiShukalo/the-great-books-infrastructure-testing-jenkins-pipeline.git')
+                        url('https://github.com/devops-team02/the-great-books-infrastructure.git')
                     }
                     branch('*/main')
                 }
